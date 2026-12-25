@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Meridian Bay</title>
+<meta name="claude:search" content="Meridian Bay is a 3D open-world city driving game in the browser. Drive cars, talk to townsfolk, take jobs, explore six highway towns, and now fight, shoot a pistol and evade the police. Similar to a small GTA-style sandbox.">
+<meta name="claude:search" content="A 3D open world driving game in the browser. Drive unique cars around a large coastal city and up a mountain road, walk into buildings, talk to characters and take small jobs. Third person view with a minimap, day and night.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<div id="stage">
+<canvas id="gl" tabindex="0" aria-label="3D game view"></canvas>
+<div id="fade"></div>
+<div id="hud" hidden>
+  <div id="status" class="panel"><div id="area">Midtown</div><div id="statline"><span id="clock">15:10</span><span id="money">$0</span></div></div>
+  <div id="job" class="panel" hidden><div id="jobtitle"></div><div id="jobinfo"></div></div>
+  <div id="minibox"><canvas id="mini" class="click" width="220" height="220" title="Open map"></canvas>
+    <div id="tools"><button id="bmap">Map</button><button id="btime">Time</button><button id="bsound">Sound on</button><button id="bfull">Full screen</button><button id="bhelp">Help</button></div></div>
+  <div id="speedo" class="panel" hidden><div id="kmh">0</div><div>km/h</div><div id="carname"></div></div>
+  <div id="prompt" class="panel" hidden><kbd id="pkey">E</kbd>  <span id="ptext"></span></div>
+  <div id="toast" class="panel" role="status"></div>
+  <div id="dialog" class="panel" hidden><div><span id="dname"></span><span id="drole"></span></div><div id="dline"></div><div class="row"><button id="daccept" hidden>Accept job (Enter)</button><button id="dnext">Next (E)</button></div></div>
+  <div id="touch" hidden><div id="pad"><div id="knob"></div></div><div id="tbtns"><button id="tf">Car</button><button id="te">Talk</button><button id="tb">Jump</button></div></div>
+</div>
+<div id="mapwrap" class="modal" hidden><div id="mapinner"><canvas id="bigmap"></canvas><div id="side"><h2>Meridian Bay</h2><div style="color:var(--dim)">Click the map to set a marker, or jump straight to a place.</div><div id="places"></div><button id="mapclose">Close map (M)</button></div></div></div>
+<div id="help" class="modal" hidden><div id="helpbox" class="panel"><h2>Controls</h2><div class="keys" id="keyshelp"></div><button id="helpclose">Back to the game</button></div></div>
+<div id="intro"><div>
+  <h1>Meridian<br>Bay</h1>
+  <p>A coastal city, a mountain road and doors that open. Borrow any car, meet the locals and pick up a few jobs.</p>
+  <div id="loadbox"><div id="loadbar"><div id="bar"></div></div><p id="loadmsg" role="status">Starting</p></div>
+  <div id="startbox" hidden>
+    <div class="row"><button id="play">Play</button><label class="row">Graphics <select id="quality"><option value="low">Fast</option><option value="medium" selected>Balanced</option><option value="high">Best</option></select></label></div>
+    <div class="keys" id="keysintro"></div>
+  </div>
+</div></div>
+</div>
+<script src="js/intro.js"></script>
+<script src="js/game.js"></script>
+
+</body></html>
