@@ -1727,13 +1727,29 @@ function initInput(){
  const stop=()=>{drag=null};
  canvas.addEventListener('pointerdown',e=>{window.focus();if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag||e.pointerId!==drag.id||document.pointerLockElement===canvas)return;
   if(e.pointerType==='mouse'&&!e.buttons){stop();return}
   const dx=clamp(e.clientX-drag.x,-80,80),dy=clamp(e.clientY-drag.y,-60,60);drag.x=e.clientX;drag.y=e.clientY;
   cam.yaw-=dx*LOOK_X;cam.pitch=clamp(cam.pitch+dy*LOOK_Y,cam.mode===2||state.wheel?-1:-.12,.9);cam.idle=0});
  const end=e=>{if(drag&&e.pointerId===drag.id)stop()};
  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
  addEventListener('blur',stop);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ // Mouse look: click the game once, then just move the mouse. Esc gives the cursor back.
+ const LOCK_X=.0022,LOCK_Y=.0018;
+ let lockedAt=0;
+ const locked=()=>document.pointerLockElement===canvas;
+ const lock=()=>{
+  if(!state.started||state.map||state.dialog||state.wheel||locked()||!canvas.requestPointerLock||matchMedia('(pointer:coarse)').matches)return;
+  const plain=()=>{const q=canvas.requestPointerLock();q&&q.catch&&q.catch(()=>{})};
+  const p=canvas.requestPointerLock({unadjustedMovement:true});
+  if(p&&p.catch)p.catch(err=>{if(err.name==='NotSupportedError')plain()})};
+ canvas.addEventListener('click',lock);
+ document.addEventListener('pointerlockchange',()=>{stop();if(locked()){lockedAt=performance.now();toast('Mouse look on. Press Esc to get your cursor back.')}else CB.fire=0});
+ document.addEventListener('mousemove',e=>{
+  if(!locked()||performance.now()-lockedAt<120)return;
+  const mx=e.movementX,my=e.movementY;
+  if(Math.abs(mx)>150||Math.abs(my)>150)return;
+  cam.yaw-=mx*LOCK_X;cam.pitch=clamp(cam.pitch+my*LOCK_Y,cam.mode===2||state.wheel?-1:-.12,.9);cam.idle=0});
  canvas.addEventListener('wheel',e=>{cam.zoom=clamp(cam.zoom*(e.deltaY>0?1.1:.9),.5,2.6);e.preventDefault()},{passive:false});
  for(const b of document.querySelectorAll('button'))b.addEventListener('mousedown',e=>e.preventDefault());
  $('bmap').onclick=()=>toggleMap(true);$('mini').onclick=()=>toggleMap(true);$('mapclose').onclick=()=>toggleMap(false);$('btime').onclick=()=>onKey('KeyT');$('bsound').onclick=()=>setMuted(!state.muted);$('bhelp').onclick=()=>$('help').hidden=false;$('helpclose').onclick=()=>$('help').hidden=true;
@@ -1895,7 +1911,7 @@ function combatInit(){
  $('hud').appendChild(d);{const m=new MB();m.col(0xffe9a0,MAT.GLOW).box(0,0,.5,.035,.035,1);CB.trm=createMesh(m)}
  const h=document.createElement('div');h.id='cbhurt';h.style.cssText='position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #d11;opacity:0;transition:opacity .25s;z-index:5';document.body.appendChild(h);
  const x=document.createElement('div');x.id='cbx';x.style.cssText='position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0;z-index:4';document.body.appendChild(x);
- canvas.addEventListener('mousedown',e=>{if(e.button===2&&CB.gun)CB.fire=1});addEventListener('mouseup',()=>CB.fire=0);
+ canvas.addEventListener('mousedown',e=>{if(e.button===2&&CB.gun||e.button===0&&document.pointerLockElement===canvas)CB.fire=1});addEventListener('mouseup',()=>CB.fire=0);
  if($('tbtns')){const b=document.createElement('button');b.textContent='Hit';b.onpointerdown=()=>{keys.KeyX=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{keys.KeyX=false};$('tbtns').appendChild(b);for(const[n,code]of[['Reset / R','KeyR'],['View','KeyV']]){const v=document.createElement('button');v.textContent=n;v.onclick=()=>onKey(code);$('tbtns').appendChild(v)}const g=document.createElement('button');g.textContent='Gun';g.onclick=toggleGun;$('tbtns').appendChild(g)}
 }
 function selW(n){if(player.car||player.craft||state.dialog)return;CB.reload=0;if(n===0)CB.gun=0;else{CB.gun=1;CB.w=n-1}player.look.gun=CB.gun;toast(CB.gun?WP[CB.w].n+' ready. X or click to fire, R to reload.':'Fists up. Press X to punch.')}
