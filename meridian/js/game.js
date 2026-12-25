@@ -1721,14 +1721,20 @@ function initInput(){
  document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
  addEventListener('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&state.started)e.preventDefault();if(!e.repeat)onKey(e.code);if(!state.map)keys[e.code]=true});
  addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+ // Camera: hold a mouse button (or a finger) on the game and drag to look around.
+ const LOOK_X=.0045,LOOK_Y=.003;
  let drag=null;
- canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);window.focus()});
- canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;cam.yaw-=(e.clientX-drag.x)*.0035;cam.pitch=clamp(cam.pitch+(e.clientY-drag.y)*.0027,cam.mode===2||state.wheel?-1:-.12,.7);drag.x=e.clientX;drag.y=e.clientY;cam.idle=0});
- const end=e=>{if(drag&&e.pointerId===drag.id)drag=null};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+ const stop=()=>{drag=null};
+ canvas.addEventListener('pointerdown',e=>{window.focus();if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(e.pointerType==='mouse'&&!e.buttons){stop();return}
+  const dx=clamp(e.clientX-drag.x,-80,80),dy=clamp(e.clientY-drag.y,-60,60);drag.x=e.clientX;drag.y=e.clientY;
+  cam.yaw-=dx*LOOK_X;cam.pitch=clamp(cam.pitch+dy*LOOK_Y,cam.mode===2||state.wheel?-1:-.12,.9);cam.idle=0});
+ const end=e=>{if(drag&&e.pointerId===drag.id)stop()};
+ canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
+ addEventListener('blur',stop);canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{cam.zoom=clamp(cam.zoom*(e.deltaY>0?1.1:.9),.5,2.6);e.preventDefault()},{passive:false});
- canvas.addEventListener('click',()=>{if(state.started&&!state.map&&!state.dialog&&!state.wheel&&!matchMedia('(pointer:coarse)').matches&&document.pointerLockElement!==canvas&&canvas.requestPointerLock)canvas.requestPointerLock()});
- document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===canvas)toast('Mouse look on. Press Esc to release the mouse.')});
- document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas)return;if(Math.abs(e.movementX)>200||Math.abs(e.movementY)>200)return;cam.yaw-=clamp(e.movementX,-60,60)*.0017;cam.pitch=clamp(cam.pitch+clamp(e.movementY,-40,40)*.0015,cam.mode===2||state.wheel?-1:-.12,.7);cam.idle=0});
  for(const b of document.querySelectorAll('button'))b.addEventListener('mousedown',e=>e.preventDefault());
  $('bmap').onclick=()=>toggleMap(true);$('mini').onclick=()=>toggleMap(true);$('mapclose').onclick=()=>toggleMap(false);$('btime').onclick=()=>onKey('KeyT');$('bsound').onclick=()=>setMuted(!state.muted);$('bhelp').onclick=()=>$('help').hidden=false;$('helpclose').onclick=()=>$('help').hidden=true;
  $('bfull').onclick=()=>{const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>toast('Full screen is not available here.'))}catch(e){toast('Full screen is not available here.')}};
@@ -1889,7 +1895,7 @@ function combatInit(){
  $('hud').appendChild(d);{const m=new MB();m.col(0xffe9a0,MAT.GLOW).box(0,0,.5,.035,.035,1);CB.trm=createMesh(m)}
  const h=document.createElement('div');h.id='cbhurt';h.style.cssText='position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #d11;opacity:0;transition:opacity .25s;z-index:5';document.body.appendChild(h);
  const x=document.createElement('div');x.id='cbx';x.style.cssText='position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:0;z-index:4';document.body.appendChild(x);
- canvas.addEventListener('pointerdown',e=>{if(e.button===0&&document.pointerLockElement===canvas)CB.fire=1});addEventListener('pointerup',()=>CB.fire=0);
+ canvas.addEventListener('mousedown',e=>{if(e.button===2&&CB.gun)CB.fire=1});addEventListener('mouseup',()=>CB.fire=0);
  if($('tbtns')){const b=document.createElement('button');b.textContent='Hit';b.onpointerdown=()=>{keys.KeyX=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{keys.KeyX=false};$('tbtns').appendChild(b);for(const[n,code]of[['Reset / R','KeyR'],['View','KeyV']]){const v=document.createElement('button');v.textContent=n;v.onclick=()=>onKey(code);$('tbtns').appendChild(v)}const g=document.createElement('button');g.textContent='Gun';g.onclick=toggleGun;$('tbtns').appendChild(g)}
 }
 function selW(n){if(player.car||player.craft||state.dialog)return;CB.reload=0;if(n===0)CB.gun=0;else{CB.gun=1;CB.w=n-1}player.look.gun=CB.gun;toast(CB.gun?WP[CB.w].n+' ready. X or click to fire, R to reload.':'Fists up. Press X to punch.')}
