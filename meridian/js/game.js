@@ -1692,7 +1692,7 @@ function toggleMap(on){state.map=on===undefined?!state.map:on;$('mapwrap').hidde
 function drawBigMap(){const c=$('bigmap');c.width=baseMap.width;c.height=baseMap.height;const g=c.getContext('2d');g.drawImage(baseMap,0,0);const X=x=>(x-MX0)*MS,Z=z=>(z-MZ0)*MS;
  g.font='700 80px sans-serif';g.textAlign='center';
  for(const p of places){const T=p.type==='town';g.fillStyle='#14181f';g.beginPath();g.arc(X(p.x),Z(p.z),T?24:9,0,TAU);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.arc(X(p.x),Z(p.z),T?16:5,0,TAU);g.fill()}
- const labels=[...TOWNS.map(t=>t.n),'Summit Observatory','The Meridian Spire'];
+ const labels=[...TOWNS.map(t=>t.n),'Summit Observatory','The Meridian Spire','Airport'];
  for(const p of places)if(labels.includes(p.name)){g.lineWidth=14;g.strokeStyle='rgba(12,16,24,.85)';g.strokeText(p.name,X(p.x),Z(p.z)-36);g.fillStyle='#fff';g.fillText(p.name,X(p.x),Z(p.z)-36)}
  const t=targetPoint();if(t){g.strokeStyle='#ffd23a';g.lineWidth=5;g.beginPath();g.arc(X(t.x),Z(t.z),13,0,TAU);g.stroke()}
  g.fillStyle='#ff5a47';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X(player.x),Z(player.z),9,0,TAU);g.fill();g.stroke()}
@@ -1823,7 +1823,7 @@ function initCrafts(){
  B(1405,212,1555,248,'#cfd4da',13);B(1595.5,230.5,1604.5,239.5,'#cfd4da',34);B(1180,212,1230,252,'#aab2ba',15);B(1240,212,1290,252,'#aab2ba',15);
  mapShapes.push({x:1450,z:300,w:700,d:30,c:'#4b4f57'},{x:1400,z:268,w:460,d:33,c:'#686c74'});
  AIR.mesh=createMesh(m);
- addCraft('sparrow',1380,270,Math.PI/2);addCraft('falcon',1470,270,Math.PI/2);addCraft('sparrow',1560,270,Math.PI/2,[.2,.5,.85]);
+ places.push({name:'Airport',type:'airport',x:1450,z:300,y:.12});addCraft('sparrow',1380,270,Math.PI/2);addCraft('falcon',1470,270,Math.PI/2);addCraft('sparrow',1560,270,Math.PI/2,[.2,.5,.85]);
  addCraft('boat',162,960,0);addCraft('boat',140,992,0,[.85,.2,.2]);addCraft('boat',162,1004,0,[.2,.5,.85]);
  if($('tbtns')){const b=document.createElement('button');b.textContent='Dive';b.onpointerdown=()=>{keys.ShiftLeft=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{keys.ShiftLeft=false};$('tbtns').appendChild(b)}}
 function drawCrafts(){
