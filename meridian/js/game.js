@@ -1723,12 +1723,12 @@ function initInput(){
  addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
  let drag=null;
  canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);window.focus()});
- canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;cam.yaw-=(e.clientX-drag.x)*.0055;cam.pitch=clamp(cam.pitch+(e.clientY-drag.y)*.004,cam.mode===2||state.wheel?-1:-.12,1.25);drag.x=e.clientX;drag.y=e.clientY;cam.idle=0});
+ canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;cam.yaw-=(e.clientX-drag.x)*.0022;cam.pitch=clamp(cam.pitch+(e.clientY-drag.y)*.0016,cam.mode===2||state.wheel?-1:-.12,1.25);drag.x=e.clientX;drag.y=e.clientY;cam.idle=0});
  const end=e=>{if(drag&&e.pointerId===drag.id)drag=null};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
  canvas.addEventListener('wheel',e=>{cam.zoom=clamp(cam.zoom*(e.deltaY>0?1.1:.9),.5,2.6);e.preventDefault()},{passive:false});
  canvas.addEventListener('click',()=>{if(state.started&&!state.map&&!state.dialog&&!state.wheel&&!matchMedia('(pointer:coarse)').matches&&document.pointerLockElement!==canvas&&canvas.requestPointerLock)canvas.requestPointerLock()});
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===canvas)toast('Mouse look on. Press Esc to release the mouse.')});
- document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas)return;cam.yaw-=e.movementX*.0025;cam.pitch=clamp(cam.pitch+e.movementY*.0022,cam.mode===2||state.wheel?-1:-.12,1.25);cam.idle=0});
+ document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas)return;cam.yaw-=e.movementX*.001;cam.pitch=clamp(cam.pitch+e.movementY*.0009,cam.mode===2||state.wheel?-1:-.12,1.25);cam.idle=0});
  for(const b of document.querySelectorAll('button'))b.addEventListener('mousedown',e=>e.preventDefault());
  $('bmap').onclick=()=>toggleMap(true);$('mini').onclick=()=>toggleMap(true);$('mapclose').onclick=()=>toggleMap(false);$('btime').onclick=()=>onKey('KeyT');$('bsound').onclick=()=>setMuted(!state.muted);$('bhelp').onclick=()=>$('help').hidden=false;$('helpclose').onclick=()=>$('help').hidden=true;
  $('bfull').onclick=()=>{const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>toast('Full screen is not available here.'))}catch(e){toast('Full screen is not available here.')}};
